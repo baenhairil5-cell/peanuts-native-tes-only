@@ -149,6 +149,9 @@ jobs:
 
       - name: Point Gradle at the Android SDK
         run: printf 'sdk.dir=%s\n' "$ANDROID_HOME" > android/app/local.properties
+        
+      - name: Set up Gradle (cache dependencies)
+        uses: gradle/actions/setup-gradle@v4
 
       - name: Build the APK (native packer)
         if: inputs.pack_engine == 'native'
