@@ -136,7 +136,12 @@ jobs:
         # ANDROID_NDK_HOME comes from the earlier step via $GITHUB_ENV;
         # do not override it here, an empty env mapping would clear it.
         run: |
-          bash peanuts/scripts/ondevice-stage.sh "$RUNNER_TEMP/stage-work"
+          # Fix 2026-12-05: ondevice-stage.sh is zsh (#!/bin/zsh, uses
+          # ${0:A:h}); running it with bash fails at line 23 with
+          # "HERE: h:h: syntax error in expression" and "[RED] does not
+          # look like the Peanuts Native repo root" (run #3, 0s).
+          # zsh was installed in the previous step, so run it with zsh.
+          zsh peanuts/scripts/ondevice-stage.sh "$RUNNER_TEMP/stage-work"
           ls -lh "$RUNNER_TEMP/stage-work/stage/lib/"
           test -f "$RUNNER_TEMP/stage-work/stage/lib/libpython3.14.so"
           test -f "$RUNNER_TEMP/stage-work/stage/lib/libdmsh_xlate.so"
