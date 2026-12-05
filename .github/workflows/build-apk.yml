@@ -108,6 +108,13 @@ jobs:
 
       - name: Set up Android SDK
         uses: android-actions/setup-android@40fd30fb8d7440372e1316f5d1809ec01dcd3699 # v4.0.1
+        # Fix 2026-12-05: setup-android's default tried to install the
+        # removed legacy 'tools' package, sdkmanager failed with
+        # "Failed to find package 'tools'", exit code 1, in run #1 (21s).
+        # Only install platform-tools here; the next step installs the
+        # platform, build-tools, NDK and CMake itself.
+        with:
+          packages: 'platform-tools'
 
       - name: Install Android platform, build tools, NDK and CMake
         run: |
