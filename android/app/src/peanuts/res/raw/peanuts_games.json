@@ -154,7 +154,8 @@
     "010089701567A000",
     "0100F8D01A06E000",
     "0100A00019DE0000",
-    "010008301AA96000"
+    "010008301AA96000",
+    "0100B7C00933A000"
   ],
   "games": [
     {
@@ -2235,6 +2236,25 @@
       ],
       "profile": "dm/games/010021A0197BA000/game.tsv",
       "note": "dm/games/010021A0197BA000/README.md"
+    },
+    {
+      "title_id": "0100B7C00933A000",
+      "name": "Pikmin 4",
+      "profile_name": "Pikmin 4",
+      "builds": [
+        {
+          "version": "v262144",
+          "number": 262144,
+          "display": "1.1.1"
+        }
+      ],
+      "readme_update": "1.1.1",
+      "package": "v262144",
+      "companion": false,
+      "since": "0.1.12",
+      "contributors": [],
+      "profile": "dm/games/0100B7C00933A000/game.tsv",
+      "note": "dm/games/0100B7C00933A000/README.md"
     },
     {
       "title_id": "0100000011D90000",
