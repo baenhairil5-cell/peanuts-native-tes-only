@@ -2,12 +2,18 @@
 #
 # Why this file exists: upstream ships no workflow that builds an APK
 # (.github/workflows only runs tests and the game catalog), so a fork
-# needs its own. It builds ONE game only, by default Pikmin 4
-# (0100B7C00933A000), as a test app that installs beside the release app.
+# needs its own. It builds one or more games as a test app that installs
+# beside the release app. Gradle takes a comma-separated -PnxGames list
+# and builds one host per game, so one APK can hold several games.
 #
-# What it builds, by default (workflow_dispatch inputs):
-#   game        0100B7C00933A000 (Pikmin 4, update 1.1.1, 30 fps)
-#   app suffix  pikmin4 -> dev.nxnative.android.pikmin4, "Peanuts Pikmin 4"
+# What it builds, by default (workflow_dispatch inputs): one app with
+#   both games, Pikmin 4 (0100B7C00933A000, update 1.1.1, 30 fps) and
+#   It Takes Two (010092A0172E4000, update 1.0.5), as a test app that
+#   installs beside the official Peanuts Native app (dev.nxnative.
+#   android.peanuts): package dev.nxnative.android.duo, label
+#   "Peanuts Duo Test", so the two Peanuts apps never clash.
+#   A single game is still possible: run it with only that game's
+#   Title ID, its own app suffix and its own app label.
 #   pack engine native -> the real on-device Prepare engine, built by
 #               peanuts/scripts/ondevice-stage.sh (the Linux equivalent
 #               of android/ondevice/build.sh). This is the playable build.
@@ -41,13 +47,17 @@ on:
   workflow_dispatch:
     inputs:
       game:
-        description: "Title ID (16 upper-case hex digits)"
+        description: "Title ID(s): one, or comma-separated for one app with several games"
         required: true
-        default: "0100B7C00933A000"
+        default: "0100B7C00933A000,010092A0172E4000"
       app_suffix:
-        description: "App suffix, lower-case letters and digits; installs beside the release app"
+        description: "App suffix, lower-case letters and digits; installs beside the official app"
         required: true
-        default: "pikmin4"
+        default: "duo"
+      app_label:
+        description: "App label shown on the phone"
+        required: true
+        default: "Peanuts Duo Test"
       pack_engine:
         description: "native = real on-device Prepare engine; fake = quick smoke test only"
         type: choice
@@ -76,7 +86,7 @@ env:
 
 jobs:
   build:
-    name: Build APK (Pikmin 4 test app)
+    name: Build APK (test app)
     runs-on: ubuntu-24.04
     timeout-minutes: 180
     steps:
@@ -84,14 +94,17 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Check the game profile exists
+      - name: Check the game profiles exist
         run: |
-          test -f "dm/games/${{ inputs.game }}/game.tsv" || {
-            echo "::error::No profile dm/games/${{ inputs.game }}/game.tsv"
-            exit 1
-          }
-          echo "Game: ${{ inputs.game }}"
-          grep -m1 "^name" "dm/games/${{ inputs.game }}/game.tsv" || true
+          echo "Games: ${{ inputs.game }}"
+          IFS=',' read -ra GAMES <<< "${{ inputs.game }}"
+          for g in "${GAMES[@]}"; do
+            test -f "dm/games/$g/game.tsv" || {
+              echo "::error::No profile dm/games/$g/game.tsv"
+              exit 1
+            }
+            grep -m1 "^name" "dm/games/$g/game.tsv" || true
+          done
           df -h "$RUNNER_TEMP" .
 
       - name: Use the runner's JDK 21
@@ -159,7 +172,7 @@ jobs:
           cd android/app
           ./gradlew apk \
             -PnxApp="${{ inputs.app_suffix }}" \
-            -PnxLabel="Peanuts Pikmin 4" \
+            -PnxLabel="${{ inputs.app_label }}" \
             -PnxGames="${{ inputs.game }}" \
             -PnxVersion="${{ inputs.version }}" \
             -PnxPackEngine=native \
@@ -172,7 +185,7 @@ jobs:
           cd android/app
           ./gradlew apk \
             -PnxApp="${{ inputs.app_suffix }}" \
-            -PnxLabel="Peanuts Pikmin 4" \
+            -PnxLabel="${{ inputs.app_label }}" \
             -PnxGames="${{ inputs.game }}" \
             -PnxVersion="${{ inputs.version }}" \
             -PnxPackEngine=fake \
@@ -186,7 +199,7 @@ jobs:
       - name: Upload the APK
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: peanuts-native-pikmin4-${{ inputs.version }}
+          name: peanuts-native-${{ inputs.app_suffix }}-${{ inputs.version }}
           path: android/app/out/*.apk
           if-no-files-found: error
           retention-days: 30
