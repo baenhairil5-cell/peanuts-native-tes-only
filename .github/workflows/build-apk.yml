@@ -6,6 +6,14 @@
 # beside the release app. Gradle takes a comma-separated -PnxGames list
 # and builds one host per game, so one APK can hold several games.
 #
+# NOTE: the Gradle call MUST use -PnxApp=peanuts with -PnxAppId=<suffix>,
+# never -PnxApp=<suffix> on its own. android/app/build.gradle only builds
+# the importer library (libnximport.so, dev.peanuts.importer.Native) when
+# nxApp == 'peanuts'; without it the app has no importer, so firmware can
+# never be read ("The importer is not in this build"), keys cannot load into
+# it, and Build stays locked (no_keys / no_firmware). -PnxAppId keeps the
+# distinct package dev.nxnative.android.<suffix> and its own data, so the
+# test app still installs beside the official Peanuts Native app.
 # What it builds, by default (workflow_dispatch inputs): one app with
 #   both games, Pikmin 4 (0100B7C00933A000, update 1.1.1, 30 fps) and
 #   It Takes Two (010092A0172E4000, update 1.0.5), as a test app that
@@ -171,7 +179,7 @@ jobs:
         run: |
           cd android/app
           ./gradlew apk \
-            -PnxApp="${{ inputs.app_suffix }}" \
+            -PnxApp=peanuts -PnxAppId="${{ inputs.app_suffix }}" \
             -PnxLabel="${{ inputs.app_label }}" \
             -PnxGames="${{ inputs.game }}" \
             -PnxVersion="${{ inputs.version }}" \
@@ -184,7 +192,7 @@ jobs:
         run: |
           cd android/app
           ./gradlew apk \
-            -PnxApp="${{ inputs.app_suffix }}" \
+            -PnxApp=peanuts -PnxAppId="${{ inputs.app_suffix }}" \
             -PnxLabel="${{ inputs.app_label }}" \
             -PnxGames="${{ inputs.game }}" \
             -PnxVersion="${{ inputs.version }}" \
