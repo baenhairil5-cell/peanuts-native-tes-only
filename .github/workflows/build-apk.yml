@@ -15,11 +15,22 @@
 # distinct package dev.nxnative.android.<suffix> and its own data, so the
 # test app still installs beside the official Peanuts Native app.
 # What it builds, by default (workflow_dispatch inputs): one app with
-#   both games, Pikmin 4 (0100B7C00933A000, update 1.1.1, 30 fps) and
-#   It Takes Two (010092A0172E4000, update 1.0.5), as a test app that
-#   installs beside the official Peanuts Native app (dev.nxnative.
+#   seven games — Pikmin 4 (0100B7C00933A000, update 1.1.1, 30 fps),
+#   It Takes Two (010092A0172E4000, update 1.0.5),
+#   Super Mario Odyssey (0100000000010000, update 1.4.1),
+#   Animal Crossing: New Horizons (01006F8002326000, update 3.0.3),
+#   Monster Hunter Rise (0100B04011742000, update 16.0.2, Sunbreak included),
+#   Splatoon 2 (01003BC0000A0000, update 5.5.2) and
+#   Splatoon 3 (0100C2500FC20000, update 12.0.0) —
+#   as a test app that installs beside the official Peanuts Native app (dev.nxnative.
 #   android.peanuts): package dev.nxnative.android.duo, label
 #   "Peanuts Duo Test", so the two Peanuts apps never clash.
+#   Splatoon 2 and Splatoon 3 are provisional Mac profiles imported from
+#   nxnative (seedds/nxnative @ main); online play stays off in nxnative,
+#   so only single-player / plaza play is expected, not online matches.
+#   LEGO Party! and LEGO Horizon Adventures are NOT in this list: they
+#   have no usable profile in nxnative yet, so the workflow's profile
+#   check would fail on them. Add them only after a profile exists.
 #   A single game is still possible: run it with only that game's
 #   Title ID, its own app suffix and its own app label.
 #   pack engine native -> the real on-device Prepare engine, built by
@@ -57,7 +68,7 @@ on:
       game:
         description: "Title ID(s): one, or comma-separated for one app with several games"
         required: true
-        default: "0100B7C00933A000,010092A0172E4000"
+        default: "0100B7C00933A000,010092A0172E4000,0100000000010000,01006F8002326000,0100B04011742000,01003BC0000A0000,0100C2500FC20000"
       app_suffix:
         description: "App suffix, lower-case letters and digits; installs beside the official app"
         required: true
